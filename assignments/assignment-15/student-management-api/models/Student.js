@@ -1,65 +1,57 @@
 const mongoose = require("mongoose");
 
-// Create Student Schema
 const studentSchema = new mongoose.Schema(
-    {
-        // Student Name
-        name: {
-            type: String,
-            required: [true, "Student name is required"],
-            trim: true,
-            minlength: [2, "Name must be at least 2 characters"]
-        },
-
-        // Student Email
-        email: {
-            type: String,
-            required: [true, "Email is required"],
-            unique: true,
-            lowercase: true,
-            trim: true,
-            match: [
-                /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                "Please enter a valid email address"
-            ]
-        },
-
-        // Student Password
-        password: {
-            type: String,
-            required: [true, "Password is required"],
-            minlength: [8, "Password must be at least 8 characters"],
-            select: false
-        },
-
-        // Student Course
-        course: {
-            type: String,
-            required: [true, "Course is required"],
-            trim: true
-        },
-
-        // Student Profile Image
-        profileImage: {
-            type: String,
-            default: null
-        },
-
-        // Student Role
-        role: {
-            type: String,
-            enum: ["student", "admin"],
-            default: "student"
-        }
+  {
+    name: {
+      type: String,
+      required: [true, "Name is required"],
+      trim: true,
+      minlength: [2, "Name must be at least 2 characters"],
     },
-
-    {
-        timestamps: true
-    }
+    email: {
+      type: String,
+      required: [true, "Email is required"],
+      unique: true,
+      lowercase: true,
+      trim: true,
+      match: [/^\S+@\S+\.\S+$/, "Please provide a valid email"],
+    },
+    password: {
+      type: String,
+      required: [true, "Password is required"],
+      select: false, // never returned by default queries (stores bcrypt hash)
+    },
+    course: {
+      type: String,
+      required: [true, "Course is required"],
+      trim: true,
+    },
+    profileImage: {
+      type: String, // Cloudinary secure URL (JPG / JPEG / PNG)
+      default: null,
+    },
+    profileImagePublicId: {
+      type: String, // used to delete/replace the image on Cloudinary
+      default: null,
+      select: false,
+    },
+    role: {
+      type: String,
+      enum: ["student", "admin"],
+      default: "student",
+    },
+  },
+  { timestamps: true }
 );
 
-// Create Student Model
-const Student = mongoose.model("Student", studentSchema);
+// Safety net: strip sensitive fields from every JSON response
+studentSchema.set("toJSON", {
+  transform: (doc, ret) => {
+    delete ret.password;
+    delete ret.profileImagePublicId;
+    delete ret.__v;
+    return ret;
+  },
+});
 
-// Export Student Model
-module.exports = Student;
+module.exports = mongoose.model("Student", studentSchema);
