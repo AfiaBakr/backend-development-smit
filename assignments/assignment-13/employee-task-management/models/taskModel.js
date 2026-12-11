@@ -1,127 +1,121 @@
 
-import tasks, { find, length, map, push, findIndex, splice, filter } from "/data/tasks";
+import tasks from "../data/tasks.js";
 
-// Get all tasks
-const getAllTasks = () => {
-    return tasks;
+// 1. Get all tasks
+export const getAllTasks = () => {
+  return tasks;
 };
 
-// Get task by ID
-const getTaskById = (id) => {
-    return find(task => task.id === id);
+// 2. Get task by ID
+export const getTaskById = (id) => {
+  return tasks.find((task) => task.id === id);
 };
 
-// Generate unique ID
-const generateTaskId = () => {
-    if (length === 0) {
-        return 1;
-    }
+// 3. Create a new task
+export const createTask = (taskData) => {
+  const newId = tasks.length > 0
+    ? Math.max(...tasks.map((task) => task.id)) + 1
+    : 1;
 
-    return Math.max(...map(task => task.id)) + 1;
+  const newTask = {
+    id: newId,
+    ...taskData
+  };
+
+  tasks.push(newTask);
+
+  return newTask;
 };
 
-// Create new task
-const createTask = (taskData) => {
-    const newTask = {
-        id: generateTaskId(),
-        ...taskData
-    };
+// 4. Update complete task (PUT)
+export const updateTask = (id, taskData) => {
+  const index = tasks.findIndex((task) => task.id === id);
 
-    push(newTask);
+  if (index === -1) {
+    return null;
+  }
 
-    return newTask;
+  tasks[index] = {
+    id,
+    ...taskData
+  };
+
+  return tasks[index];
 };
 
-// Update complete task
-const updateTask = (id, taskData) => {
-    const index = findIndex(task => task.id === id);
+// 5. Update selected fields (PATCH)
+export const patchTask = (id, updateData) => {
+  const task = tasks.find((task) => task.id === id);
 
-    if (index === -1) {
-        return null;
-    }
+  if (!task) {
+    return null;
+  }
 
-    tasks[index] = {
-        id,
-        ...taskData
-    };
+  Object.assign(task, updateData);
 
-    return tasks[index];
+  return task;
 };
 
-// Update selected fields
-const patchTask = (id, taskData) => {
-    const task = getTaskById(id);
+// 6. Delete task
+export const deleteTask = (id) => {
+  const index = tasks.findIndex((task) => task.id === id);
 
-    if (!task) {
-        return null;
-    }
+  if (index === -1) {
+    return null;
+  }
 
-    Object.assign(task, taskData);
+  const deletedTask = tasks.splice(index, 1);
 
-    return task;
+  return deletedTask[0];
 };
 
-// Delete task
-const deleteTask = (id) => {
-    const index = findIndex(task => task.id === id);
-
-    if (index === -1) {
-        return null;
-    }
-
-    return splice(index, 1)[0];
+// 7. Filter tasks by status
+export const getTasksByStatus = (status) => {
+  return tasks.filter(
+    (task) => task.status.toLowerCase() === status.toLowerCase()
+  );
 };
 
-// Filter by status
-const getTasksByStatus = (status) => {
-    return filter(
-        task => task.status.toLowerCase() === status.toLowerCase()
-    );
+// 8. Filter tasks by priority
+export const getTasksByPriority = (priority) => {
+  return tasks.filter(
+    (task) => task.priority.toLowerCase() === priority.toLowerCase()
+  );
 };
 
-// Filter by priority
-const getTasksByPriority = (priority) => {
-    return filter(
-        task => task.priority.toLowerCase() === priority.toLowerCase()
-    );
+// 9. Get task summary
+export const getTaskSummary = () => {
+  return {
+    totalTasks: tasks.length,
+
+    pending: tasks.filter(
+      (task) => task.status === "Pending"
+    ).length,
+
+    inProgress: tasks.filter(
+      (task) => task.status === "In Progress"
+    ).length,
+
+    completed: tasks.filter(
+      (task) => task.status === "Completed"
+    ).length
+  };
 };
 
-// Task summary
-const getTaskSummary = () => {
-    return {
-        totalTasks: length,
-        pending: filter(task => task.status === "Pending").length,
-        inProgress: filter(task => task.status === "In Progress").length,
-        completed: filter(task => task.status === "Completed").length
-    };
+// 10. Get tasks by employee
+export const getTasksByEmployee = (name) => {
+  return tasks.filter(
+    (task) => task.assignedTo.toLowerCase() === name.toLowerCase()
+  );
 };
 
-// Tasks assigned to employee
-const getTasksByEmployee = (name) => {
-    return filter(
-        task => task.assignedTo.toLowerCase() === name.toLowerCase()
-    );
-};
+// 11. Get overdue tasks
+export const getOverdueTasks = () => {
+  const today = new Date().toISOString().split("T")[0];
 
-// Overdue tasks
-const getOverdueTasks = () => {
-    const today = new Date().toISOString().split("T")[0];
-
-    return filter(
-        task => task.dueDate < today && task.status !== "Completed"
-    );
-};
-
-export {
-    getAllTasks,
-    getTaskById,
-    createTask,
-    updateTask,
-    patchTask,
-    deleteTask,
-    getTasksByStatus,
-    getTasksByPriority,
-    getTaskSummary,
-    getTasksByEmployee,
-    getOverdueTasks
+  return tasks.filter(
+    (task) =>
+      task.dueDate < today &&
+      task.status !== "Completed"
+  );
 };

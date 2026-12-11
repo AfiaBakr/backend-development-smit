@@ -1,100 +1,17 @@
-const Student = require("../models/studentModel");
-const mongoose = require("mongoose");
+import { create, find, findById, findOne, findByIdAndUpdate, findByIdAndDelete } from "../models/studentModel";
+import { isValidObjectId } from "mongoose";
  
-const validId = (id) => mongoose.isValidObjectId(id);
- 
-// CREATE: POST /api/students
-const createStudent = async (req, res) => {
-  try {
-    const student = await Student.create(req.body);
-    res.status(201).json({ success: true, data: student });
-  } catch (error) {
-    if (error.name === "ValidationError") {
-      return res.status(400).json({ success: false, message: error.message });
-    }
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-};
- 
-// READ ALL: GET /api/students
-const getStudents = async (req, res) => {
-  try {
-    const students = await Student.find();
-    res.json({ success: true, count: students.length, data: students });
-  } catch (error) {
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-};
- 
-// READ ONE: GET /api/students/:id
-const getStudentById = async (req, res) => {
-  try {
-    if (!validId(req.params.id)) {
-      return res.status(400).json({ success: false, message: "Invalid ID" });
-    }
-    const student = await Student.findById(req.params.id);
-    if (!student) {
-      return res.status(404).json({ success: false, message: "Student not found" });
-    }
-    res.json({ success: true, data: student });
-  } catch (error) {
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-};
- 
-// SEARCH BY EMAIL: GET /api/students/search?email=...
-const getStudentByEmail = async (req, res) => {
-  try {
-    if (!req.query.email) {
-      return res.status(400).json({ success: false, message: "Email is required" });
-    }
-    const student = await Student.findOne({ email: req.query.email });
-    if (!student) {
-      return res.status(404).json({ success: false, message: "Student not found" });
-    }
-    res.json({ success: true, data: student });
-  } catch (error) {
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-};
- 
-// SEARCH EXACT AGE: GET /api/students/by-age?age=20
-const getStudentsByAge = async (req, res) => {
-  try {
-    const age = Number(req.query.age);
-    if (!req.query.age || !Number.isFinite(age)) {
-      return res.status(400).json({ success: false, message: "Valid age is required" });
-    }
-    const students = await Student.find({ age: age });
-    res.json({ success: true, data: students });
-  } catch (error) {
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-};
- 
-// SEARCH AGE >: GET /api/students/above-age?age=18
-const getStudentsAboveAge = async (req, res) => {
-  try {
-    const age = Number(req.query.age);
-    if (!req.query.age || !Number.isFinite(age)) {
-      return res.status(400).json({ success: false, message: "Valid age is required" });
-    }
-    const students = await Student.find({ age: { $gt: age } });
-    res.json({ success: true, data: students });
-  } catch (error) {
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-};
 
-const Student = require("../models/studentModel");
-const mongoose = require("mongoose");
+
+import Student from "../models/studentModel";
+import mongoose from "mongoose";
  
-const validId = (id) => mongoose.isValidObjectId(id);
+const validId = (id) => isValidObjectId(id);
  
 // CREATE: POST /api/students
 const createStudent = async (req, res) => {
   try {
-    const student = await Student.create(req.body);
+    const student = await create(req.body);
     res.status(201).json({ success: true, data: student });
   } catch (error) {
     if (error.name === "ValidationError") {
@@ -107,7 +24,7 @@ const createStudent = async (req, res) => {
 // READ ALL: GET /api/students
 const getStudents = async (req, res) => {
   try {
-    const students = await Student.find();
+    const students = await find();
     res.json({ success: true, count: students.length, data: students });
   } catch (error) {
     res.status(500).json({ success: false, message: "Server error" });
@@ -120,7 +37,7 @@ const getStudentById = async (req, res) => {
     if (!validId(req.params.id)) {
       return res.status(400).json({ success: false, message: "Invalid ID" });
     }
-    const student = await Student.findById(req.params.id);
+    const student = await findById(req.params.id);
     if (!student) {
       return res.status(404).json({ success: false, message: "Student not found" });
     }
@@ -136,7 +53,7 @@ const getStudentByEmail = async (req, res) => {
     if (!req.query.email) {
       return res.status(400).json({ success: false, message: "Email is required" });
     }
-    const student = await Student.findOne({ email: req.query.email });
+    const student = await findOne({ email: req.query.email });
     if (!student) {
       return res.status(404).json({ success: false, message: "Student not found" });
     }
@@ -153,7 +70,7 @@ const getStudentsByAge = async (req, res) => {
     if (!req.query.age || !Number.isFinite(age)) {
       return res.status(400).json({ success: false, message: "Valid age is required" });
     }
-    const students = await Student.find({ age: age });
+    const students = await find({ age: age });
     res.json({ success: true, data: students });
   } catch (error) {
     res.status(500).json({ success: false, message: "Server error" });
@@ -167,7 +84,7 @@ const getStudentsAboveAge = async (req, res) => {
     if (!req.query.age || !Number.isFinite(age)) {
       return res.status(400).json({ success: false, message: "Valid age is required" });
     }
-    const students = await Student.find({ age: { $gt: age } });
+    const students = await find({ age: { $gt: age } });
     res.json({ success: true, data: students });
   } catch (error) {
     res.status(500).json({ success: false, message: "Server error" });
@@ -180,7 +97,7 @@ const updateStudent = async (req, res) => {
     if (!validId(req.params.id)) {
       return res.status(400).json({ success: false, message: "Invalid ID" });
     }
-    const student = await Student.findByIdAndUpdate(
+    const student = await findByIdAndUpdate(
       req.params.id,
       req.body,
       { new: true, runValidators: true }
@@ -203,7 +120,7 @@ const deleteStudent = async (req, res) => {
     if (!validId(req.params.id)) {
       return res.status(400).json({ success: false, message: "Invalid ID" });
     }
-    const student = await Student.findByIdAndDelete(req.params.id);
+    const student = await findByIdAndDelete(req.params.id);
     if (!student) {
       return res.status(404).json({ success: false, message: "Student not found" });
     }
@@ -213,7 +130,7 @@ const deleteStudent = async (req, res) => {
   }
 };
  
-module.exports = {
+export default {
   createStudent,
   getStudents,
   getStudentById,
