@@ -1,0 +1,63 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f4f8;
+    padding: 20px;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+}
+
+h2 {
+    color: #2563eb;
+}
+
+input, select {
+    padding: 10px;
+    margin: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    padding: 10px 15px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#messages {
+    height: 220px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    background: #f8fafc;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+}
+
+.notification {
+    color: #64748b;
+    font-size: 13px;
+    font-style: italic;
+}
+
+#status {
+    color: green;
+}
+
+#users {
+    list-style: none;
+    padding: 0;
+}
+
+#users li {
+    padding: 5px;
+}

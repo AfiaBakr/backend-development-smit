@@ -1,0 +1,42 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "LearnHub Payment API", "version": "1.0.0", "description": "Local classroom demo using Stripe Sandbox only." },
+  "servers": [{ "url": "/" }],
+  "paths": {
+    "/api/checkout": {
+      "post": {
+        "summary": "Create a payment or subscription Checkout Session",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["type"], "properties": { "type": { "type": "string", "enum": ["course", "monthly"], "example": "course" } } } } }
+        },
+        "responses": {
+          "200": { "description": "Checkout created", "content": { "application/json": { "schema": { "type": "object", "properties": { "id": { "type": "string" }, "url": { "type": "string", "format": "uri" } } } } } },
+          "400": { "description": "Invalid product type" },
+          "502": { "description": "Stripe API request failed" }
+        }
+      }
+    },
+    "/api/session/{id}": {
+      "get": {
+        "summary": "Check session and subscription status directly from Stripe",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "description": "Paste the cs_test_ ID returned by your own session creation." }],
+        "responses": {
+          "200": { "description": "Current session status", "content": { "application/json": { "schema": { "type": "object", "properties": { "id": { "type": "string" }, "mode": { "type": "string" }, "status": { "type": "string" }, "payment_status": { "type": "string" }, "amount_total": { "type": "integer", "nullable": true }, "currency": { "type": "string", "nullable": true }, "subscription_id": { "type": "string", "nullable": true }, "subscription_status": { "type": "string", "nullable": true } } } } } },
+          "400": { "description": "Invalid session ID format" },
+          "404": { "description": "Demo session not found" },
+          "502": { "description": "Stripe API request failed" }
+        }
+      }
+    },
+    "/webhook": {
+      "post": {
+        "summary": "Receive signed Stripe events (use Stripe CLI)",
+        "description": "Stripe sends the real signature. An unsigned Swagger request will be rejected. Do not paste signing secrets into Swagger.",
+        "parameters": [{ "name": "Stripe-Signature", "in": "header", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "Event acknowledged" }, "400": { "description": "Invalid signature or live event" }, "503": { "description": "Signing secret not configured" } }
+      }
+    }
+  }
+}

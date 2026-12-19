@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LearnHub | Stripe Sandbox Demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #f4f6fb; color: #1b253b; }
+    header { background: #12223b; color: white; padding: 20px max(24px, calc((100vw - 900px)/2)); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    header strong { font-size: 23px; }
+    header span { font-size: 13px; border: 1px solid #8796b2; padding: 5px 10px; border-radius: 20px; }
+    main { max-width: 948px; margin: 48px auto; padding: 0 24px; }
+    h1 { font-size: clamp(28px, 4vw, 40px); margin-bottom: 8px; line-height: 1.1; }
+    .intro { color: #50617a; margin-bottom: 28px; }
+    .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+    article, #status-panel { background: white; border: 1px solid #dce2ee; border-radius: 14px; padding: 25px; }
+    article h2 { font-size: 21px; margin: 8px 0; }
+    .category { color: #5145cd; font-size: 13px; font-weight: 650; }
+    .price { font-size: 35px; font-weight: 700; margin: 20px 0; }
+    .price small { font-size: 15px; color: #50617a; font-weight: 400; }
+    button { width: 100%; border: 0; border-radius: 8px; background: #5547d9; color: white; padding: 13px; font-size: 16px; font-weight: 650; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    #status-panel { margin-top: 24px; overflow-wrap: anywhere; }
+    pre { white-space: pre-wrap; color: #243353; background: #eef2fa; padding: 14px; border-radius: 8px; }
+    a { color: #4238b3; }
+  </style>
+</head>
+<body>
+  <header><strong>LearnHub</strong><span>Stripe Sandbox</span></header>
+  <main>
+    <h1>Choose how you want to learn</h1>
+    <p class="intro">Purchase a course or try a monthly subscription using Stripe test cards only.</p>
+    <section class="products" aria-label="Learning plans">
+      <article>
+        <span class="category">One-time purchase</span>
+        <h2>Web Development Course</h2>
+        <p>HTML, JavaScript and backend fundamentals.</p>
+        <p class="price">$20 <small>USD</small></p>
+        <button data-plan="course">Buy Course</button>
+      </article>
+      <article>
+        <span class="category">Recurring billing</span>
+        <h2>Premium Membership</h2>
+        <p>Monthly access to the learning catalogue.</p>
+        <p class="price">$10 <small>USD / month</small></p>
+        <button data-plan="monthly">Subscribe Now</button>
+      </article>
+    </section>
+    <section id="status-panel" aria-live="polite" hidden>
+      <h2 id="message">Payment status</h2>
+      <pre id="details" hidden></pre>
+    </section>
+    <p><a href="/api-docs/">Open Swagger API documentation</a></p>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

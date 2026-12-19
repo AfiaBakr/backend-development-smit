@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "ClassChat API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:3000" }],
+  "item": [
+    { "name": "Health check", "request": { "method": "GET", "url": "{{baseUrl}}/api/health" } },
+    {
+      "name": "Get Class A history",
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/messages?room=Class A&limit=50", "host": ["{{baseUrl}}"], "path": ["api", "messages"], "query": [{ "key": "room", "value": "Class A" }, { "key": "limit", "value": "50" }] } }
+    },
+    {
+      "name": "Get Class B history",
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/messages?room=Class B", "host": ["{{baseUrl}}"], "path": ["api", "messages"], "query": [{ "key": "room", "value": "Class B" }] } }
+    },
+    { "name": "Get all messages (both rooms)", "request": { "method": "GET", "url": "{{baseUrl}}/api/messages" } },
+    {
+      "name": "Send a message (appears live in the browser)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"username\": \"Postman\",\n  \"room\": \"Class A\",\n  \"message\": \"Hello from Postman!\"\n}" },
+        "url": "{{baseUrl}}/api/messages"
+      }
+    },
+    { "name": "Who is online", "request": { "method": "GET", "url": "{{baseUrl}}/api/online" } },
+    {
+      "name": "Clear Class A history",
+      "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/api/messages?room=Class A", "host": ["{{baseUrl}}"], "path": ["api", "messages"], "query": [{ "key": "room", "value": "Class A" }] } }
+    }
+  ]
+}

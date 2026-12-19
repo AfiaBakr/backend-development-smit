@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Socket.IO Chat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <h2>Real-Time Chat</h2>
+
+        <input id="username" placeholder="Enter your name">
+
+        <select id="room">
+            <option value="Class A">Class A</option>
+            <option value="Class B">Class B</option>
+        </select>
+
+        <button onclick="joinRoom()">Join Room</button>
+
+        <p id="status">Not connected</p>
+
+        <h3>Online Users</h3>
+
+        <ul id="users"></ul>
+
+        <h3>Messages</h3>
+
+        <div id="messages"></div>
+
+        <form id="chatForm">
+            <input id="message"
+                   placeholder="Type message"
+                   autocomplete="off">
+
+            <button type="submit">Send</button>
+            <button id="chatClear" type="submit">Clear</button>
+        </form>
+        
+
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="client.js"></script>
+
+</body>
+</html>

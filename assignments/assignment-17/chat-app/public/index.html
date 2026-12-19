@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ClassChat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-room="a">
+
+    <!-- ============ JOIN SCREEN ============ -->
+    <main id="joinView" class="join">
+        <div class="join-letter" id="joinLetter" aria-hidden="true">A</div>
+
+        <section class="join-card">
+            <h1 class="wordmark">ClassChat</h1>
+            <p class="join-lead">Pick your class, choose a name, and start talking. Everything you say stays in the room's history.</p>
+
+            <form id="joinForm" novalidate>
+                <label class="field-label" for="username">Your name</label>
+                <input id="username" class="text-input" maxlength="30" autocomplete="off"
+                       placeholder="e.g. Ayesha">
+
+                <fieldset class="room-picker">
+                    <legend class="field-label">Your class</legend>
+
+                    <label class="room-option" data-room-key="a">
+                        <input type="radio" name="room" value="Class A" checked>
+                        <span class="room-badge">A</span>
+                        <span class="room-text">
+                            <strong>Class A</strong>
+                            <small id="joinCountA">0 online</small>
+                        </span>
+                    </label>
+
+                    <label class="room-option" data-room-key="b">
+                        <input type="radio" name="room" value="Class B">
+                        <span class="room-badge">B</span>
+                        <span class="room-text">
+                            <strong>Class B</strong>
+                            <small id="joinCountB">0 online</small>
+                        </span>
+                    </label>
+                </fieldset>
+
+                <p id="joinError" class="form-error" role="alert" hidden></p>
+
+                <button type="submit" class="btn-primary" id="joinBtn">Join Class A</button>
+            </form>
+        </section>
+    </main>
+
+    <!-- ============ CHAT SCREEN ============ -->
+    <div id="chatView" class="app" hidden>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="side-top">
+                <span class="side-brand">ClassChat</span>
+                <button class="icon-btn side-close" id="closeSidebar" aria-label="Close menu">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+
+            <nav class="side-section" aria-label="Classes">
+                <h2 class="side-heading">Classes</h2>
+                <button class="side-room" data-room="Class A" data-room-key="a">
+                    <span class="room-badge">A</span>
+                    <span class="side-room-name">Class A</span>
+                    <span class="count-pill" id="countA">0</span>
+                </button>
+                <button class="side-room" data-room="Class B" data-room-key="b">
+                    <span class="room-badge">B</span>
+                    <span class="side-room-name">Class B</span>
+                    <span class="count-pill" id="countB">0</span>
+                </button>
+            </nav>
+
+            <section class="side-section side-people">
+                <h2 class="side-heading">Online in <span id="sideRoomName">Class A</span></h2>
+                <ul id="users" class="people"></ul>
+            </section>
+
+            <div class="side-me">
+                <span class="avatar" id="meAvatar">?</span>
+                <span class="me-text">
+                    <strong id="meName">You</strong>
+                    <small id="meRoom">Class A</small>
+                </span>
+                <button class="icon-btn" id="leaveBtn" title="Leave chat" aria-label="Leave chat">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                </button>
+            </div>
+        </aside>
+        <div class="scrim" id="scrim"></div>
+
+        <section class="chat">
+            <header class="chat-head">
+                <button class="icon-btn menu-btn" id="openSidebar" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+                <span class="room-badge head-badge" id="headBadge">A</span>
+                <div class="head-text">
+                    <h2 id="roomTitle">Class A</h2>
+                    <p id="roomSub">0 online</p>
+                </div>
+                <span class="conn" id="status" role="status"><i></i><span id="statusText">Connecting</span></span>
+                <button class="btn-ghost" id="clearBtn" title="Delete this class's saved messages">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+                    Clear history
+                </button>
+            </header>
+
+            <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Messages"></div>
+
+            <div class="typing" id="typing" aria-live="polite"></div>
+
+            <form id="chatForm" class="composer" autocomplete="off">
+                <input id="message" class="text-input composer-input" maxlength="500"
+                       placeholder="Message Class A" autocomplete="off" aria-label="Message">
+                <button type="submit" class="send-btn" aria-label="Send message">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+            </form>
+        </section>
+    </div>
+
+    <!-- ============ CONFIRM CLEAR ============ -->
+    <dialog id="clearDialog" class="dialog">
+        <form method="dialog">
+            <h3>Clear <span id="clearRoomName">Class A</span> history?</h3>
+            <p>This permanently deletes every saved message in this class, for everyone. It can't be undone.</p>
+            <div class="dialog-actions">
+                <button value="cancel" class="btn-ghost">Keep messages</button>
+                <button value="confirm" class="btn-danger" id="confirmClear">Delete messages</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="client.js"></script>
+</body>
+</html>
