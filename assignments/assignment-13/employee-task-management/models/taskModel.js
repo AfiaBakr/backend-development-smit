@@ -1,6 +1,9 @@
 
 import tasks from "../data/tasks.js";
 
+// Keeps IDs unique, even after the last task is deleted
+let nextId = Math.max(0, ...tasks.map((task) => task.id)) + 1;
+
 // 1. Get all tasks
 export const getAllTasks = () => {
   return tasks;
@@ -13,12 +16,8 @@ export const getTaskById = (id) => {
 
 // 3. Create a new task
 export const createTask = (taskData) => {
-  const newId = tasks.length > 0
-    ? Math.max(...tasks.map((task) => task.id)) + 1
-    : 1;
-
   const newTask = {
-    id: newId,
+    id: nextId++,
     ...taskData
   };
 
@@ -111,7 +110,8 @@ export const getTasksByEmployee = (name) => {
 
 // 11. Get overdue tasks
 export const getOverdueTasks = () => {
-  const today = new Date().toISOString().split("T")[0];
+  // Local date in YYYY-MM-DD format
+  const today = new Date().toLocaleDateString("en-CA");
 
   return tasks.filter(
     (task) =>

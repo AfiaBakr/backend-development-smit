@@ -1,5 +1,5 @@
 
-const express = require("express");
+import express from "express";
 
 const app = express();
 
@@ -7,8 +7,8 @@ const app = express();
 import taskRoutes from "./routes/taskRoutes.js";
 
 // Import middleware
-const notFound = require("./middleware/notFound");
-const errorHandler = require("./middleware/errorHandler");
+import notFound from "./middleware/notFound.js";
+import errorHandler from "./middleware/errorHandler.js";
 
 // Parse incoming JSON data
 app.use(express.json());
