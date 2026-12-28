@@ -1,0 +1,25 @@
+{
+ "openapi": "3.0.3",
+ "info": { "title": "Online Fitness Membership API", "version": "1.0.0" },
+ "paths": {
+  "/api/checkout": { "post": {
+   "summary": "Create Checkout Session",
+   "requestBody": { "required": true, "content": { "application/json": {
+     "schema": { "type": "object", "required": ["type"], "properties": { "type": { "type": "string", "enum": ["session", "membership"] } } },
+     "example": { "type": "session" } } } },
+   "responses": { "200": { "description": "Session id and Checkout URL" }, "400": { "description": "Invalid type" }, "500": { "description": "Stripe error" } }
+  } },
+  "/api/session/{id}": { "get": {
+   "summary": "Retrieve payment status",
+   "parameters": [ { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } } ],
+   "responses": { "200": { "description": "Payment and subscription details" }, "404": { "description": "Session not found" } }
+  } },
+  "/webhook": { "post": {
+   "summary": "Receive Stripe webhook events",
+   "description": "Called by Stripe. A request without a valid signature (including from Swagger) is rejected with 400.",
+   "parameters": [ { "name": "stripe-signature", "in": "header", "required": false, "schema": { "type": "string" } } ],
+   "requestBody": { "content": { "application/json": { "schema": { "type": "object" } } } },
+   "responses": { "200": { "description": "Event received" }, "400": { "description": "Signature verification failed" } }
+  } }
+ }
+}

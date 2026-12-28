@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitLife Online Fitness Portal</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f7f7fb;color:#111}
+main{max-width:860px;margin:auto;padding:24px}
+h1{text-align:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.card,#status{background:#fff;border:1px solid #e3e3ea;border-radius:16px;padding:18px}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+.price{font-size:1.8rem;font-weight:700;margin:8px 0}
+button{width:100%;padding:13px;border:0;border-radius:8px;background:#635bff;color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}
+#status{margin-top:20px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>FitLife Online Fitness Portal</h1>
+<div class="cards">
+  <div class="card"><img src="session.jpg" alt="Trainer coaching a client"><h3>Personal Training Session</h3><div class="price">$15</div><p>One-time payment</p><button data-type="session">Book Session</button></div>
+  <div class="card"><img src="membership.jpg" alt="Gym equipment"><h3>Premium Gym Membership</h3><div class="price">$25/month</div><p>Recurring payment</p><button data-type="membership">Subscribe Now</button></div>
+</div>
+<section id="status"><h2>Payment Status &amp; Transaction Details</h2><div id="details">No transaction yet.</div></section>
+</main>
+<script>
+const details = document.getElementById('details');
+document.querySelectorAll('button').forEach(btn => btn.onclick = async () => {
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: btn.dataset.type }) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    location.href = data.url;
+  } catch (e) { details.textContent = 'Error: ' + e.message; btn.disabled = false; }
+});
+const params = new URLSearchParams(location.search);
+const id = params.get('session_id');
+if (params.has('cancelled')) details.textContent = 'Payment cancelled. You have not been charged.';
+if (id) (async () => {
+  details.textContent = 'Verifying payment...';
+  const res = await fetch('/api/session/' + encodeURIComponent(id));
+  const data = await res.json();
+  if (!res.ok) return details.textContent = data.error;
+  details.textContent = '';
+  for (const [k, v] of Object.entries(data)) {
+    if (v === null) continue;
+    const p = document.createElement('p');
+    p.textContent = k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()) + ': ' + v;
+    details.append(p);
+  }
+})();
+</script>
+</body>
+</html>
